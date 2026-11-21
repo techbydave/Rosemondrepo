@@ -23,29 +23,23 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-## Domain: ronagapecounselling.com
+## Address
 
-The site's official address is **https://ronagapecounselling.com** (set in `CNAME`, the canonical tags, `sitemap.xml`, `robots.txt` and the structured data in `index.html`).
+Live now (free GitHub address): **https://techbydave.github.io/Rosemondrepo/**
+Published by GitHub Pages from `main` (root folder). Every push to `main` updates the site within a minute or two.
 
-### Deploy on GitHub Pages
+The canonical tags, `sitemap.xml`, `robots.txt` and the structured data in `index.html` all use this address.
 
-1. Settings → Pages → Source: *Deploy from a branch* → `main` / root. The custom domain is read from `CNAME`.
-2. At the domain registrar, add DNS records:
+### Moving to a custom domain later (e.g. ronagapecounselling.com)
+
+1. Buy the domain.
+2. In the repo: Settings → Pages → *Custom domain* → enter it (this adds a `CNAME` file).
+3. At the registrar, add DNS records:
    - `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - `CNAME` record for `www` → `techbydave.github.io`
-3. Once the DNS check passes in Settings → Pages, tick **Enforce HTTPS**.
-
-### Moving from ronfamilyagapecounsellingsolutions.com without losing Google rankings
-
-1. **Keep the old domain registered.** Don't let it expire.
-2. **301-redirect every old URL** to the same page on the new domain (on the old WordPress host, e.g. with a redirect plugin or `.htaccess`):
-   - `/` → `https://ronagapecounselling.com/`
-   - `/book-appointment/` → `https://ronagapecounselling.com/#book`
-   - anything else → `https://ronagapecounselling.com/`
-3. **Google Search Console:** verify both domains, submit `https://ronagapecounselling.com/sitemap.xml`, then use *Settings → Change of address* on the old property.
-4. **Update listings:** Google Business Profile, LinkedIn, email signatures and any directories.
-
-Expect a few weeks of ranking movement before things settle.
+4. Once the DNS check passes, tick **Enforce HTTPS**.
+5. Replace `https://techbydave.github.io/Rosemondrepo` with the new domain in `index.html`, `privacy.html`, `sitemap.xml` and `robots.txt`.
+6. To keep Google rankings from the old WordPress site (ronfamilyagapecounsellingsolutions.com): keep that domain, 301-redirect every old URL to the new site (`/book-appointment/` → `/#book`), and use Google Search Console's *Change of address* tool.
 
 ## Features
 
