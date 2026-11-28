@@ -28,7 +28,7 @@
       <img src="../assets/logo.svg" alt="RON" width="96" height="42">
       <h1>Welcome back</h1>
       <p class="muted">Sign in to see your consultation requests.</p>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+      <label class="field"><span>Username or email</span><input name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn btn--primary btn--block" type="submit">Sign in</button>
       <button class="link" type="button" id="forgot">Forgot your password?</button>
@@ -43,6 +43,7 @@
       <h1>Choose a password</h1>
       <label class="field"><span>New password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
       <button class="btn btn--primary btn--block" type="submit">Save password</button>
+      <button class="link" type="button" id="pw-cancel" hidden>Cancel</button>
       <p class="status" role="status" aria-live="polite"></p>
     </form>
   </section>
@@ -59,6 +60,7 @@
         <button role="tab" data-tab="files">Flyers &amp; cards</button>
         <button role="tab" data-tab="google">Google</button>
       </nav>
+      <button class="btn btn--ghost btn--sm" id="change-pw">Change password</button>
       <button class="btn btn--ghost btn--sm" id="signout">Sign out</button>
     </header>
 

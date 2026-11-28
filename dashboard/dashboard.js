@@ -7,6 +7,12 @@ const cfg = window.RON_CONFIG || {};
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const TZ = "America/Toronto";
+// "Rosemond" signs in as rosemond@<site domain>; a full email works too.
+const toEmail = (v) => {
+  v = v.trim();
+  const domain = ((window.RON_CONFIG || {}).fallbackEmail || "").split("@")[1];
+  return v.includes("@") || !domain ? v : v.toLowerCase() + "@" + domain;
+};
 const DEMO = new URLSearchParams(location.search).has("demo");
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -257,6 +263,8 @@ function wire() {
     catch (err) { toast("Couldn't save note: " + err.message); }
   });
   $("#signout").addEventListener("click", () => api.signOut());
+  $("#change-pw").addEventListener("click", () => { $("#pw-cancel").hidden = false; show("set-password"); });
+  $("#pw-cancel").addEventListener("click", () => { $("#pw-cancel").hidden = true; show("app"); });
   // Copy buttons in the Google tab
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-copy]"); if (!b) return;
@@ -313,11 +321,11 @@ async function enter(session) {
     e.preventDefault();
     const f = e.target, s = $(".status", f);
     s.classList.remove("err"); s.textContent = "Signing in…";
-    try { await api.signIn(f.email.value.trim(), f.password.value); enter(await api.session()); }
+    try { await api.signIn(toEmail(f.email.value), f.password.value); enter(await api.session()); }
     catch { s.classList.add("err"); s.textContent = "That email and password didn't match."; }
   });
   $("#forgot").addEventListener("click", async () => {
-    const f = $("#login-form"), s = $(".status", f), email = f.email.value.trim();
+    const f = $("#login-form"), s = $(".status", f), email = toEmail(f.email.value);
     if (!email) { s.classList.add("err"); s.textContent = "Type your email first, then tap this again."; return; }
     try { await api.resetPassword(email); s.classList.remove("err"); s.textContent = "Check your email for a link to reset your password."; }
     catch (err) { s.classList.add("err"); s.textContent = err.message; }
