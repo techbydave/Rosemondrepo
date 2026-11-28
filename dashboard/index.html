@@ -118,18 +118,19 @@
       <!-- Email -->
       <section class="panel" data-panel="email" hidden>
         <h1>Email</h1>
+        <p class="muted">Emails sent to <b>rosemond@ronagapecounselling.com</b> arrive in your Gmail. When you reply, they go out from rosemond@ronagapecounselling.com, not your personal address.</p>
         <div class="grid2">
-          <a class="card action" href="https://outlook.live.com/mail/" target="_blank" rel="noopener">
-            <h2>Open your inbox</h2><p class="muted">Emails to rosemond@ronagapecounselling.com arrive in your Outlook inbox.</p><span class="go">Open Outlook →</span>
+          <a class="card action" href="https://mail.google.com/" target="_blank" rel="noopener">
+            <h2>Open your inbox</h2><p class="muted">Read and reply to client emails in Gmail.</p><span class="go">Open Gmail →</span>
           </a>
-          <a class="card action" id="compose" href="#">
-            <h2>Write a new email</h2><p class="muted">Opens a new message from your email app.</p><span class="go">New email →</span>
+          <a class="card action" href="https://mail.google.com/mail/?view=cm&amp;fs=1" target="_blank" rel="noopener">
+            <h2>Write a new email</h2><p class="muted">Check the “From” line says rosemond@ronagapecounselling.com before you send.</p><span class="go">New email →</span>
           </a>
         </div>
         <div class="card">
           <h2>On your phone</h2>
-          <p class="muted">Use the Outlook app with your usual Outlook account. Messages sent to your new website address show up there too.</p>
-          <p><a href="https://apps.apple.com/app/microsoft-outlook/id951937596" target="_blank" rel="noopener">iPhone app</a> · <a href="https://play.google.com/store/apps/details?id=com.microsoft.office.outlook" target="_blank" rel="noopener">Android app</a></p>
+          <p class="muted">Use the Gmail app. When you write a new email, tap the “From” line to pick your business address.</p>
+          <p><a href="https://apps.apple.com/app/gmail-email-by-google/id422689480" target="_blank" rel="noopener">iPhone app</a> · <a href="https://play.google.com/store/apps/details?id=com.google.android.gm" target="_blank" rel="noopener">Android app</a></p>
         </div>
       </section>
 
@@ -147,6 +148,7 @@
       <!-- Google -->
       <section class="panel" data-panel="google" hidden>
         <h1>Google</h1>
+        <p class="muted">Your Google Business Profile is what shows on Google Maps and on the right of Google search when people look for counselling in Brampton.</p>
         <div class="grid2">
           <a class="card action" href="https://business.google.com" target="_blank" rel="noopener">
             <h2>Google Business Profile</h2><p class="muted">Update your hours, photos and posts, and reply to reviews.</p><span class="go">Open →</span>
@@ -155,10 +157,69 @@
             <h2>Search Console</h2><p class="muted">See what people search on Google to find your website.</p><span class="go">Open →</span>
           </a>
         </div>
+
+        <div class="card">
+          <div class="row-between"><h2>Set up your profile</h2><span class="muted small" id="g-progress"></span></div>
+          <ol class="steps">
+          <li><label class="check"><input type="checkbox" data-step="start"> <span>Go to <a href="https://business.google.com/create" target="_blank" rel="noopener">business.google.com/create</a> and sign in with <b>your own</b> Google account, so you own the profile. You can add Dave as a manager later.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="name"> <span>Type the business name exactly as below. Don't add extra words like “best” or “Brampton”: Google can suspend profiles for that.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="cat"> <span>Choose <b>Counselor</b> as the category.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="loc"> <span>Asked if customers can visit you? Pick <b>Yes</b> only if you see clients at an office with a public address. If you see them at home, by phone or online, pick <b>No</b>: your address stays hidden.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="area"> <span>Add service areas: Brampton, plus nearby cities you serve.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="contact"> <span>Add the phone number and website below.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="verify"> <span>Verify. Google usually asks for a short video: show the street sign or building, your name or business on mail or a bill, and your RSW registration certificate. Approval can take a few days.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="hours"> <span>Once verified, add hours, the description, services, extra categories and the booking link below.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="photos"> <span>Add your logo, a cover photo and a friendly photo of you.</span></label></li>
+          <li><label class="check"><input type="checkbox" data-step="review"> <span>Tap <b>Ask for reviews</b>, copy the link and send it to Dave so it shows up below.</span></label></li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2>Copy and paste into your profile</h2>
+          <p class="muted small">Tap Copy, then paste into the matching box on Google.</p>
+          <div class="gfield"><span>Business name</span><div class="copy"><input readonly value="RON Family Agape Counselling Solutions"><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Main category</span><div class="copy"><input readonly value="Counselor"><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Extra categories</span><p class="muted small" style="margin:0">In <b>Business category → Add another category</b>, search for and add each of these: <b>Family counselor</b>, <b>Marriage counselor</b>, <b>Social worker</b>, <b>Mental health service</b>. Skip any Google doesn't list.</p></div>
+          <div class="gfield"><span>Phone</span><div class="copy"><input readonly value="(416) 779-9784"><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Website</span><div class="copy"><input readonly value="https://ronagapecounselling.com/"><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Booking link (Appointment links)</span><div class="copy"><input readonly value="https://ronagapecounselling.com/#book"><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Description (668 of 750 characters)</span><div class="copy"><textarea readonly rows="7">RON Family Agape Counselling Solutions offers compassionate counselling in Brampton, Ontario with Rosemond Owusu Nyarko, a Registered Social Worker with more than 20 years of experience in human services. Rosemond supports individuals, couples and families with anxiety, depression, OCD, post-partum depression, relationships, parenting, family mediation, workplace stress, developmental disabilities, cultural identity and the newcomer journey. Sessions use Cognitive Behavioural Therapy (CBT) in a respectful, judgement-free space where your values, culture and faith are welcomed. Evening and Saturday appointments are available, and the first consultation is free.</textarea><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+
+          <div class="gfield"><span>Hours</span>
+            <ul class="list hours"><li><span>Tuesday – Thursday</span><span>6:00 pm – 9:00 pm</span></li><li><span>Friday</span><span>5:00 pm – 7:30 pm</span></li><li><span>Saturday</span><span>10:00 am – 6:00 pm</span></li><li><span>Sunday &amp; Monday</span><span>Closed</span></li></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Services</h2>
+          <p class="muted small">In your profile, go to <b>Edit services → Add custom service</b>. Use the bold name as the service name and copy the text as its description.</p>
+          <div class="gfield"><span>Free consultation</span><div class="copy"><input readonly value="A relaxed, no-cost first conversation about what&#x27;s on your mind and what you&#x27;re looking for, with no pressure."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Anxiety counselling</span><div class="copy"><input readonly value="Understand what fuels worry, panic and racing thoughts, and build practical tools to feel calmer and more in control."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Depression counselling</span><div class="copy"><input readonly value="Gentle, steady support to lift the heaviness, reconnect with what matters and rediscover hope and energy."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>OCD counselling</span><div class="copy"><input readonly value="Loosen the grip of intrusive thoughts and repetitive behaviours with structured, evidence-based strategies."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Borderline personality disorder support</span><div class="copy"><input readonly value="Build emotional balance, steadier relationships and a kinder sense of self through skills and compassionate support."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Post-partum depression support</span><div class="copy"><input readonly value="Care for new parents navigating sadness, anxiety or overwhelm after birth, because you deserve support too."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Couples and relationship counselling</span><div class="copy"><input readonly value="Rebuild trust, communicate with clarity and move through conflict together toward a stronger partnership."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Parenting support</span><div class="copy"><input readonly value="Guidance for the joys and challenges of raising children and teens, with strategies that fit your family."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Family mediation</span><div class="copy"><input readonly value="A neutral, respectful space for families to be heard, resolve disagreements and find a way forward."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Developmental disabilities support</span><div class="copy"><input readonly value="Support for individuals with developmental disabilities and the families and caregivers who love them."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Workplace stress and burnout</span><div class="copy"><input readonly value="Navigate stress, burnout, conflict and change at work while protecting your wellbeing and your boundaries."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Racial and cultural identity</span><div class="copy"><input readonly value="Explore identity, belonging and the impact of discrimination in a space that honours your culture and story."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Newcomer, immigrant and refugee support</span><div class="copy"><input readonly value="Support through resettlement, loss, adjustment and building a new life, with understanding of the newcomer journey."><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+        </div>
+
         <div class="card">
           <h2>Ask for a Google review</h2>
           <p class="muted">Send this link to clients who are happy with your services.</p>
           <div class="copy"><input id="review-link" readonly><button class="btn btn--primary btn--sm" id="copy-review">Copy</button></div>
+        </div>
+
+        <div class="card">
+          <h2>Ideas for Google posts</h2>
+          <p class="muted small">Posting once or twice a month helps you show up in search. In your profile, tap <b>Add update</b>, paste one of these and add a photo.</p>
+          <div class="gfield"><span>Free consultation</span><div class="copy"><textarea readonly rows="4">Starting counselling can feel like a big step. Your first conversation with Rosemond is free, with no pressure: just a chance to talk about what you&#x27;re carrying and whether we&#x27;re a good fit. Evening and Saturday times available.</textarea><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Newcomers</span><div class="copy"><textarea readonly rows="4">Building a new life in Canada brings hope, and also loss, stress and loneliness. Rosemond supports newcomers, immigrants and refugees through every part of the journey, with respect for your culture and your story.</textarea><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
+          <div class="gfield"><span>Couples</span><div class="copy"><textarea readonly rows="4">Feeling stuck in the same arguments? Couples counselling helps you rebuild trust, communicate clearly and move through conflict together. Book a free consultation to get started.</textarea><button class="btn btn--ghost btn--sm" data-copy>Copy</button></div></div>
         </div>
       </section>
     </main>
