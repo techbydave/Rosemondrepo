@@ -258,6 +258,14 @@
   updateOpen();
   setInterval(updateOpen, 60000);
 
+  /* Supabase request headers. New "sb_publishable_" keys go in apikey only;
+     legacy JWT anon keys are also sent as a Bearer token. */
+  const supaHeaders = (key) => {
+    const h = { "Content-Type": "application/json", apikey: key, Prefer: "return=minimal" };
+    if (/^eyJ/.test(key)) h.Authorization = "Bearer " + key;
+    return h;
+  };
+
   /* ---------- Booking form → email ---------- */
   const form = $("#book-form");
   if (form) {
@@ -290,7 +298,7 @@
       ].filter((x) => x !== null).join("\n");
       const subject = "Free consultation request — " + v("name");
       const cfg = window.RON_CONFIG || {};
-      const fallbackTo = cfg.fallbackEmail || "Ronfamily.agape@outlook.com";
+      const fallbackTo = cfg.fallbackEmail || "rosemond@ronagapecounselling.com";
       const openEmail = () => {
         window.location.href = "mailto:" + fallbackTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
         status.textContent = "Your email app should open with your request. Just press send.";
@@ -302,12 +310,7 @@
       status.textContent = "Sending your request…";
       fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/bookings", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: cfg.supabaseAnonKey,
-          Authorization: "Bearer " + cfg.supabaseAnonKey,
-          Prefer: "return=minimal",
-        },
+        headers: supaHeaders(cfg.supabaseAnonKey),
         body: JSON.stringify({
           name: v("name"),
           email: v("email"),
@@ -343,7 +346,7 @@
     fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/page_views", {
       method: "POST",
       keepalive: true,
-      headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Prefer: "return=minimal" },
+      headers: supaHeaders(cfg.supabaseAnonKey),
       body: JSON.stringify({ path: location.pathname, referrer: ref }),
     }).catch(() => {});
   })();

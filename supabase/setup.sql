@@ -1,6 +1,7 @@
 -- =====================================================================
 -- RON Family Agape Counselling: database setup
--- Run once in Supabase → SQL Editor → New query → paste → Run.
+-- Already applied to the ron-counselling Supabase project (Canada Central).
+-- Kept here so the database can be rebuilt. Run in SQL Editor if needed.
 -- BEFORE RUNNING: replace REPLACE_WITH_HER_LOGIN_EMAIL (near the bottom)
 -- with the email Rosemond will sign in to the dashboard with.
 -- =====================================================================
@@ -136,6 +137,23 @@ begin
       group by referrer order by count(*) desc limit 6);
 end;
 $$;
+
+
+-- ---------- Explicit privileges ----------
+grant usage on schema public to anon, authenticated;
+grant insert on public.bookings, public.page_views to anon, authenticated;
+grant select, update, delete on public.bookings to authenticated;
+grant select on public.page_views, public.admins to authenticated;
+revoke all on public.admins from anon;
+revoke select, update, delete on public.bookings from anon;
+revoke select, update, delete on public.page_views from anon;
+revoke execute on function public.bookings_rate_limit() from public, anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+revoke execute on function public.visit_stats(int) from public, anon;
+revoke execute on function public.visit_sources(int) from public, anon;
+grant execute on function public.visit_stats(int) to authenticated;
+grant execute on function public.visit_sources(int) to authenticated;
 
 -- ---------- Dashboard access ----------
 insert into public.admins (email)
