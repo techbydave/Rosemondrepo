@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard/
+Disallow: /supabase/
 
-Sitemap: https://techbydave.github.io/Rosemondrepo/sitemap.xml
+Sitemap: https://ronagapecounselling.com/sitemap.xml

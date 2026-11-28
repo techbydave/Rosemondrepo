@@ -289,11 +289,64 @@
         "Thank you.",
       ].filter((x) => x !== null).join("\n");
       const subject = "Free consultation request — " + v("name");
-      window.location.href = "mailto:Ronfamily.agape@outlook.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      status.textContent = "Your email app should open with your request. Just press send.";
+      const cfg = window.RON_CONFIG || {};
+      const fallbackTo = cfg.fallbackEmail || "Ronfamily.agape@outlook.com";
+      const openEmail = () => {
+        window.location.href = "mailto:" + fallbackTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        status.textContent = "Your email app should open with your request. Just press send.";
+      };
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { openEmail(); return; }
+
+      const btn = $("button[type=submit]", form);
+      btn.disabled = true;
+      status.textContent = "Sending your request…";
+      fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.supabaseAnonKey,
+          Authorization: "Bearer " + cfg.supabaseAnonKey,
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          name: v("name"),
+          email: v("email"),
+          phone: v("phone") || null,
+          service: v("service"),
+          preferred_time: v("time"),
+          message: v("message") || null,
+        }),
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          form.reset();
+          status.textContent = "Thank you, your request was sent. Rosemond will email you to arrange a time.";
+        })
+        .catch(() => {
+          status.textContent = "We couldn't send that online, so we're opening your email app instead.";
+          setTimeout(openEmail, 900);
+        })
+        .finally(() => { btn.disabled = false; });
     });
     $$("input", form).forEach((i) => i.addEventListener("input", () => i.closest(".field").classList.remove("is-invalid")));
   }
+
+  /* ---------- Private visit counter (no cookies, no personal data) ---------- */
+  (() => {
+    const cfg = window.RON_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+    if (navigator.doNotTrack === "1" || /^(localhost|127\.)/.test(location.hostname)) return;
+    let ref = null;
+    try {
+      if (document.referrer && new URL(document.referrer).hostname !== location.hostname) ref = new URL(document.referrer).hostname;
+    } catch (e) { /* ignore */ }
+    fetch(cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/page_views", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + cfg.supabaseAnonKey, Prefer: "return=minimal" },
+      body: JSON.stringify({ path: location.pathname, referrer: ref }),
+    }).catch(() => {});
+  })();
 
   /* ---------- Year ---------- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
