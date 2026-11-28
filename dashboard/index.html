@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | RON Family Agape Counselling</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#005153">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- ========== Setup notice (shown until config.js is filled in) ========== -->
+  <section id="setup" class="center-screen" hidden>
+    <div class="card narrow">
+      <img src="../assets/logo.svg" alt="RON" width="96" height="42">
+      <h1>Almost ready</h1>
+      <p>The dashboard isn't connected to its database yet. Add the Supabase URL and key to <code>js/config.js</code>, then reload.</p>
+    </div>
+  </section>
+
+  <!-- ========== Sign in ========== -->
+  <section id="login" class="center-screen" hidden>
+    <form class="card narrow" id="login-form">
+      <img src="../assets/logo.svg" alt="RON" width="96" height="42">
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to see your consultation requests.</p>
+      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+      <button class="link" type="button" id="forgot">Forgot your password?</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ========== New password (after reset link or invite) ========== -->
+  <section id="set-password" class="center-screen" hidden>
+    <form class="card narrow" id="password-form">
+      <img src="../assets/logo.svg" alt="RON" width="96" height="42">
+      <h1>Choose a password</h1>
+      <label class="field"><span>New password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn btn--primary btn--block" type="submit">Save password</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ========== Dashboard ========== -->
+  <div id="app" hidden>
+    <header class="top">
+      <a class="brand" href="../" title="View website"><img src="../assets/logo.svg" alt="RON" width="78" height="34"><span>Dashboard</span></a>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="home" aria-selected="true">Home</button>
+        <button role="tab" data-tab="requests">Requests <b class="badge" id="badge-new" hidden></b></button>
+        <button role="tab" data-tab="visits">Visits</button>
+        <button role="tab" data-tab="email">Email</button>
+        <button role="tab" data-tab="files">Flyers &amp; cards</button>
+        <button role="tab" data-tab="google">Google</button>
+      </nav>
+      <button class="btn btn--ghost btn--sm" id="signout">Sign out</button>
+    </header>
+
+    <main class="wrap">
+      <!-- Home -->
+      <section class="panel" data-panel="home">
+        <h1 class="hello">Hello, <em id="hello-name">Rosemond</em></h1>
+        <div class="stats">
+          <button class="stat" data-go="requests"><span>New requests</span><b id="st-new">–</b></button>
+          <div class="stat"><span>Upcoming appointments</span><b id="st-up">–</b></div>
+          <button class="stat" data-go="visits"><span>Website visits, last 7 days</span><b id="st-visits">–</b></button>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h2>Upcoming</h2>
+            <ul class="list" id="upcoming"><li class="muted">Nothing booked yet.</li></ul>
+          </div>
+          <div class="card">
+            <h2>Newest requests</h2>
+            <ul class="list" id="newest"><li class="muted">No new requests.</li></ul>
+            <button class="btn btn--ghost btn--sm" data-go="requests">See all requests</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Requests -->
+      <section class="panel" data-panel="requests" hidden>
+        <div class="row-between">
+          <h1>Consultation requests</h1>
+          <button class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
+        </div>
+        <div class="chips" id="filters">
+          <button class="chip is-on" data-f="new">New</button>
+          <button class="chip" data-f="approved">Approved</button>
+          <button class="chip" data-f="declined">Declined</button>
+          <button class="chip" data-f="done">Done</button>
+          <button class="chip" data-f="all">All</button>
+        </div>
+        <div id="req-list" class="req-list"></div>
+      </section>
+
+      <!-- Visits -->
+      <section class="panel" data-panel="visits" hidden>
+        <h1>Website visits</h1>
+        <p class="muted">Page views over the last 30 days. No cookies and no personal data are collected.</p>
+        <div class="card">
+          <div class="row-between"><h2 id="v-total">–</h2><span class="muted">last 30 days</span></div>
+          <div id="chart" class="chart" aria-label="Daily visits chart"></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h2>Most viewed</h2><ul class="list bars" id="v-pages"></ul></div>
+          <div class="card"><h2>Where visitors came from</h2><ul class="list bars" id="v-from"></ul></div>
+        </div>
+        <p class="muted small">To see what people searched on Google to find you, open <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>.</p>
+      </section>
+
+      <!-- Email -->
+      <section class="panel" data-panel="email" hidden>
+        <h1>Email</h1>
+        <div class="grid2">
+          <a class="card action" href="https://mail.zoho.com" target="_blank" rel="noopener">
+            <h2>Open your inbox</h2><p class="muted">Read and reply to emails at your business address.</p><span class="go">Open Zoho Mail →</span>
+          </a>
+          <a class="card action" id="compose" href="#">
+            <h2>Write a new email</h2><p class="muted">Opens a new message from your email app.</p><span class="go">New email →</span>
+          </a>
+        </div>
+        <div class="card">
+          <h2>On your phone</h2>
+          <p class="muted">Install the free Zoho Mail app and sign in with your business email to get messages on your phone.</p>
+          <p><a href="https://apps.apple.com/app/zoho-mail-email-and-calendar/id909262651" target="_blank" rel="noopener">iPhone app</a> · <a href="https://play.google.com/store/apps/details?id=com.zoho.mail" target="_blank" rel="noopener">Android app</a></p>
+        </div>
+      </section>
+
+      <!-- Files -->
+      <section class="panel" data-panel="files" hidden>
+        <h1>Flyers &amp; business cards</h1>
+        <p class="muted">Ready to print or send. Any print shop (Staples, Vistaprint) can print these files as they are.</p>
+        <div class="grid3">
+          <a class="card file" href="downloads/RON-flyer.pdf" download><img src="downloads/flyer-preview.png" alt="Flyer preview"><h2>Flyer</h2><span class="muted">Letter size, PDF</span></a>
+          <a class="card file" href="downloads/RON-business-card.pdf" download><img src="downloads/card-preview.png" alt="Business card preview"><h2>Business card</h2><span class="muted">3.5 × 2 in, front and back, PDF</span></a>
+          <a class="card file" href="../assets/logo.svg" download="RON-logo.svg"><img src="../assets/logo.svg" alt="Logo" class="logo-prev"><h2>Logo</h2><span class="muted">SVG, any size</span></a>
+        </div>
+      </section>
+
+      <!-- Google -->
+      <section class="panel" data-panel="google" hidden>
+        <h1>Google</h1>
+        <div class="grid2">
+          <a class="card action" href="https://business.google.com" target="_blank" rel="noopener">
+            <h2>Google Business Profile</h2><p class="muted">Update your hours, photos and posts, and reply to reviews.</p><span class="go">Open →</span>
+          </a>
+          <a class="card action" href="https://search.google.com/search-console" target="_blank" rel="noopener">
+            <h2>Search Console</h2><p class="muted">See what people search on Google to find your website.</p><span class="go">Open →</span>
+          </a>
+        </div>
+        <div class="card">
+          <h2>Ask for a Google review</h2>
+          <p class="muted">Send this link to clients who are happy with your services.</p>
+          <div class="copy"><input id="review-link" readonly><button class="btn btn--primary btn--sm" id="copy-review">Copy</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Approve / decline dialog -->
+  <dialog id="dlg">
+    <form method="dialog" id="dlg-form">
+      <h2 id="dlg-title">Confirm a time</h2>
+      <p class="muted" id="dlg-sub"></p>
+      <div class="dlg-when">
+        <label class="field"><span>Date</span><input type="date" name="date"></label>
+        <label class="field"><span>Time</span><input type="time" name="time" step="900"></label>
+      </div>
+      <label class="field"><span>Add a note to the email <em>(optional)</em></span><textarea name="note" rows="3" placeholder="e.g. I'll call you at the number you gave."></textarea></label>
+      <label class="check"><input type="checkbox" name="send" checked> Email the client</label>
+      <p class="status" role="status" aria-live="polite"></p>
+      <div class="dlg-actions">
+        <button class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn--primary" id="dlg-ok" value="ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/config.js"></script>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

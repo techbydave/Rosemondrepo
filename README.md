@@ -57,3 +57,19 @@ The canonical tags, `sitemap.xml`, `robots.txt` and the structured data in `inde
   `<img src="assets/rosemond.jpg" alt="Rosemond Owusu Nyarko">`.
 - **LinkedIn:** the old site had a LinkedIn icon with no link; add the profile URL to the footer when available.
 - **Form without email app:** swap the form's submit handler for a service like Formspree or the future dashboard API.
+
+## Dashboard and bookings (Nov 2026)
+
+```
+dashboard/                     Rosemond's private dashboard (ronagapecounselling.com/dashboard/)
+  index.html, dashboard.css/js  Requests, visits, email, flyers & cards, Google links
+  downloads/                   Flyer and business card PDFs
+js/config.js                   Supabase URL + anon key (shared by site and dashboard)
+supabase/setup.sql             Tables, security rules and visit-stat functions (run once)
+supabase/functions/send-booking-email/   Edge Function that emails clients via Resend
+```
+
+- Booking form: saves to Supabase when `js/config.js` is filled in; otherwise it opens the visitor's email app as before.
+- Visit counter: no cookies, no IP addresses; skipped when the browser sends Do Not Track.
+- Preview the dashboard with sample data: open `dashboard/?demo`.
+- Full setup steps (domain, Supabase, Zoho Mail, Resend, Google) are in the setup guide doc.
