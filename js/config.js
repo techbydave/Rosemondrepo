@@ -3,8 +3,8 @@
    The anon key is safe to publish: the database rules only let visitors ADD a
    booking request or a page view, never read anything. */
 window.RON_CONFIG = {
-  supabaseUrl: "",      // e.g. "https://abcdefgh.supabase.co"
-  supabaseAnonKey: "",  // the "anon public" key
+  supabaseUrl: "https://dqbxxypslqaefyzyapyp.supabase.co",
+  supabaseAnonKey: "sb_publishable_rK6D7Dv2E9b9JhxkP9GhsQ_Z1Bmm9kd",  // publishable key (safe to share)
   fallbackEmail: "Ronfamily.agape@outlook.com",
   ownerFirstName: "Rosemond",
   googleReviewLink: ""  // paste her Google review link here once the Business Profile is verified
