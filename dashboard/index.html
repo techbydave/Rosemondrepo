@@ -54,7 +54,9 @@
       <a class="brand" href="../" title="View website"><img src="../assets/logo.svg" alt="RON" width="78" height="34"><span>Dashboard</span></a>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="home" aria-selected="true">Home</button>
-        <button role="tab" data-tab="requests">Requests <b class="badge" id="badge-new" hidden></b></button>
+        <button role="tab" data-tab="calendar">Calendar</button>
+        <button role="tab" data-tab="bookings">Bookings <b class="badge" id="badge-new" hidden></b></button>
+        <button role="tab" data-tab="customers">Customers</button>
         <button role="tab" data-tab="visits">Visits</button>
         <button role="tab" data-tab="email">Email</button>
         <button role="tab" data-tab="files">Flyers &amp; cards</button>
@@ -67,39 +69,110 @@
     <main class="wrap">
       <!-- Home -->
       <section class="panel" data-panel="home">
-        <h1 class="hello">Hello, <em id="hello-name">Rosemond</em></h1>
+        <div class="row-between wrap-row">
+          <h1 class="hello">Hello, <em id="hello-name">Rosemond</em></h1>
+          <div class="row-gap">
+            <label class="sr" for="range">Show numbers for</label>
+            <select id="range" class="select-sm">
+              <option value="month">This month</option>
+              <option value="30">Last 30 days</option>
+              <option value="year">This year</option>
+              <option value="all">All time</option>
+            </select>
+            <button class="btn btn--primary btn--sm" data-new>+ New appointment</button>
+          </div>
+        </div>
         <div class="stats">
-          <button class="stat" data-go="requests"><span>New requests</span><b id="st-new">–</b></button>
-          <div class="stat"><span>Upcoming appointments</span><b id="st-up">–</b></div>
-          <button class="stat" data-go="visits"><span>Website visits, last 7 days</span><b id="st-visits">–</b></button>
+          <button class="stat" data-go="bookings" data-f="new"><span>New requests</span><b id="st-new">–</b><small id="st-new-sub"></small></button>
+          <button class="stat" data-go="calendar"><span>Appointments</span><b id="st-appts">–</b><small id="st-appts-sub"></small></button>
+          <button class="stat" data-go="customers"><span>Customers</span><b id="st-cust">–</b><small id="st-cust-sub"></small></button>
+          <div class="stat"><span>Revenue</span><b id="st-rev">–</b><small id="st-rev-sub"></small></div>
+        </div>
+        <div class="card">
+          <div class="row-between"><h2>Appointments per week</h2><span class="muted small">last 12 weeks</span></div>
+          <div id="wk-chart" class="chart chart--sm" aria-label="Appointments per week"></div>
         </div>
         <div class="grid2">
           <div class="card">
             <h2>Upcoming</h2>
             <ul class="list" id="upcoming"><li class="muted">Nothing booked yet.</li></ul>
+            <button class="btn btn--ghost btn--sm" data-go="calendar">Open calendar</button>
           </div>
           <div class="card">
             <h2>Newest requests</h2>
             <ul class="list" id="newest"><li class="muted">No new requests.</li></ul>
-            <button class="btn btn--ghost btn--sm" data-go="requests">See all requests</button>
+            <button class="btn btn--ghost btn--sm" data-go="bookings" data-f="new">See all requests</button>
           </div>
+        </div>
+        <p class="muted small">Website visits, last 7 days: <b id="st-visits">–</b> · <a href="#" data-go="visits">see visits</a></p>
+      </section>
+
+      <!-- Calendar -->
+      <section class="panel" data-panel="calendar" hidden>
+        <div class="row-between wrap-row">
+          <h1 id="cal-title">Calendar</h1>
+          <div class="row-gap">
+            <button class="btn btn--ghost btn--sm" id="cal-prev" aria-label="Previous month">‹</button>
+            <button class="btn btn--ghost btn--sm" id="cal-today">Today</button>
+            <button class="btn btn--ghost btn--sm" id="cal-next" aria-label="Next month">›</button>
+            <button class="btn btn--primary btn--sm" data-new>+ New</button>
+          </div>
+        </div>
+        <div class="card cal-card">
+          <div class="cal-head"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal" id="cal"></div>
+        </div>
+        <div class="card">
+          <div class="row-between"><h2 id="day-title">Today</h2><button class="btn btn--ghost btn--sm" id="day-add">+ Add</button></div>
+          <ul class="list list--click" id="day-list"></ul>
         </div>
       </section>
 
-      <!-- Requests -->
-      <section class="panel" data-panel="requests" hidden>
-        <div class="row-between">
-          <h1>Consultation requests</h1>
-          <button class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
+      <!-- Bookings -->
+      <section class="panel" data-panel="bookings" hidden>
+        <div class="row-between wrap-row">
+          <h1>Bookings</h1>
+          <div class="row-gap">
+            <button class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
+            <button class="btn btn--primary btn--sm" data-new>+ New appointment</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="q" type="search" placeholder="Search name, email, phone or service" aria-label="Search bookings">
+          <label class="mini"><span>From</span><input type="date" id="from"></label>
+          <label class="mini"><span>To</span><input type="date" id="to"></label>
+          <button class="link" type="button" id="clear-filters" hidden>Clear</button>
         </div>
         <div class="chips" id="filters">
           <button class="chip is-on" data-f="new">New</button>
-          <button class="chip" data-f="approved">Approved</button>
-          <button class="chip" data-f="declined">Declined</button>
+          <button class="chip" data-f="approved">Booked</button>
           <button class="chip" data-f="done">Done</button>
+          <button class="chip" data-f="declined">Declined</button>
           <button class="chip" data-f="all">All</button>
         </div>
-        <div id="req-list" class="req-list"></div>
+        <div class="card table-card">
+          <table class="btable">
+            <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Customer</th><th>Service</th><th class="num">Fee</th><th>Status</th></tr></thead>
+            <tbody id="b-rows"></tbody>
+          </table>
+          <p class="empty" id="b-empty" hidden></p>
+        </div>
+      </section>
+
+      <!-- Customers -->
+      <section class="panel" data-panel="customers" hidden>
+        <div class="row-between wrap-row">
+          <h1>Customers <span class="muted count" id="c-count"></span></h1>
+          <button class="btn btn--primary btn--sm" data-new>+ New appointment</button>
+        </div>
+        <div class="toolbar"><input id="cq" type="search" placeholder="Search customers" aria-label="Search customers"></div>
+        <div class="card table-card">
+          <table class="btable ctable">
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th class="num">Bookings</th><th>Last appointment</th><th class="num">Total</th></tr></thead>
+            <tbody id="c-rows"></tbody>
+          </table>
+          <p class="empty" id="c-empty" hidden>No customers yet. They appear here once someone books.</p>
+        </div>
       </section>
 
       <!-- Visits -->
@@ -242,6 +315,40 @@
       <div class="dlg-actions">
         <button class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
         <button class="btn btn--primary" id="dlg-ok" value="ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- Booking details -->
+  <dialog id="detail" class="dlg-wide" aria-label="Booking details">
+    <div id="detail-body"></div>
+    <div class="dlg-actions"><button class="btn btn--ghost" type="button" id="detail-close">Close</button></div>
+  </dialog>
+
+  <!-- New appointment -->
+  <dialog id="new-dlg">
+    <form method="dialog" id="new-form">
+      <h2>New appointment</h2>
+      <p class="muted small">For clients who book by phone, email or in person. It goes straight into your calendar.</p>
+      <label class="field"><span>Client name</span><input name="name" list="cust-names" required minlength="2" maxlength="120" autocomplete="off"></label>
+      <datalist id="cust-names"></datalist>
+      <div class="dlg-when">
+        <label class="field"><span>Phone</span><input name="phone" type="tel" maxlength="40"></label>
+        <label class="field"><span>Email <em>(optional)</em></span><input name="email" type="email" maxlength="200"></label>
+      </div>
+      <label class="field"><span>Service</span><select name="service"><option>Free consultation</option><option>Anxiety Disorder</option><option>Depression</option><option>Obsessive Compulsive Disorder (OCD)</option><option>Borderline Personality Disorder</option><option>Post-Partum Depression</option><option>Relationship / Couples Counselling</option><option>Parenting</option><option>Family Mediation</option><option>Developmental Disabilities</option><option>Workplace Issues</option><option>Racial / Cultural Identity</option><option>Migrants / Immigrants / Refugees</option><option>Other</option></select></label>
+      <div class="dlg-when">
+        <label class="field"><span>Date</span><input type="date" name="date" required></label>
+        <label class="field"><span>Time</span><input type="time" name="time" step="900" required></label>
+      </div>
+      <label class="field"><span>Fee <em>(optional, $)</em></span><input name="fee" type="number" min="0" step="5" inputmode="decimal"></label>
+      <label class="field"><span>Private notes <em>(optional)</em></span><textarea name="notes" rows="2" maxlength="4000"></textarea></label>
+      <label class="check"><input type="checkbox" name="send"> Email the client a confirmation</label>
+      <p class="status" role="status" aria-live="polite"></p>
+      <div class="dlg-actions">
+        <button class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn--primary" id="new-ok" value="ok">Save</button>
       </div>
     </form>
   </dialog>

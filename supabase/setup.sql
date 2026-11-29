@@ -159,3 +159,38 @@ grant execute on function public.visit_sources(int) to authenticated;
 insert into public.admins (email)
 values ('REPLACE_WITH_HER_LOGIN_EMAIL')
 on conflict do nothing;
+
+-- ---------------------------------------------------------------------
+-- Update: appointments added in the dashboard (booking numbers, fees,
+-- clients without email). Applied as migration ron_dashboard_appointments.
+-- ---------------------------------------------------------------------
+alter table public.bookings
+  add column if not exists ref bigint generated always as identity,
+  add column if not exists fee numeric(8,2) check (fee is null or (fee >= 0 and fee < 100000)),
+  add column if not exists source text not null default 'website' check (source in ('website','dashboard','import'));
+alter table public.bookings add constraint bookings_ref_key unique (ref);
+alter table public.bookings alter column email drop not null;
+create index if not exists bookings_appointment_at_idx on public.bookings (appointment_at);
+
+drop policy if exists "visitors can request" on public.bookings;
+create policy "visitors can request" on public.bookings for insert to anon, authenticated
+  with check (status = 'new' and appointment_at is null and notes is null and emailed_at is null
+              and fee is null and source = 'website' and email is not null);
+create policy "admin adds bookings" on public.bookings for insert to authenticated
+  with check (public.is_admin());
+
+create or replace function public.bookings_rate_limit()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() or new.email is null then
+    return new;
+  end if;
+  if (select count(*) from public.bookings
+      where lower(email) = lower(new.email)
+        and created_at > now() - interval '1 hour') >= 3 then
+    raise exception 'Too many requests. Please try again later.';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.bookings_rate_limit() from public, anon, authenticated;

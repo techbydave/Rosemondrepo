@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
 
   const { data: b, error } = await supabase.from("bookings").select("*").eq("id", booking_id).single();
   if (error || !b) return json({ error: "Booking not found" }, 404);
+  if (!b.email) return json({ error: "This client has no email address" }, 400);
 
   const first = esc(String(b.name).split(" ")[0]);
   const note = payload.note ? `<p style="font-size:15px;line-height:1.6">${esc(payload.note)}</p>` : "";
@@ -66,10 +67,12 @@ Deno.serve(async (req) => {
     const when = new Intl.DateTimeFormat("en-CA", {
       timeZone: "America/Toronto", weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
     }).format(new Date(b.appointment_at));
-    subject = `Your free consultation is confirmed: ${when}`;
-    html = wrap("Your free consultation is confirmed", `
+    // Requests from the website are free consultations; times added in the dashboard are regular appointments.
+    const what = b.source === "dashboard" ? "appointment" : "free consultation";
+    subject = `Your ${what} is confirmed: ${when}`;
+    html = wrap(`Your ${what} is confirmed`, `
 <p style="font-size:15px;line-height:1.6">Hi ${first},</p>
-<p style="font-size:15px;line-height:1.6">Thank you for reaching out. Your free consultation is booked for:</p>
+<p style="font-size:15px;line-height:1.6">Thank you for reaching out. Your ${what} is booked for:</p>
 <p style="font-size:18px;font-weight:bold;background:#e1f0ec;border-radius:10px;padding:14px 16px;margin:16px 0">${esc(when)} (Toronto time)</p>
 ${note}
 <p style="font-size:15px;line-height:1.6">If you need to change the time, just reply to this email or call ${PHONE}.</p>`);
