@@ -55,6 +55,10 @@
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="home" aria-selected="true">Home</button>
         <button role="tab" data-tab="requests">Requests <b class="badge" id="badge-new" hidden></b></button>
+        <button role="tab" data-tab="appts">Appointments</button>
+        <button role="tab" data-tab="clients">Clients</button>
+        <button role="tab" data-tab="insights">Insights</button>
+        <button role="tab" data-tab="services">Services</button>
         <button role="tab" data-tab="visits">Visits</button>
         <button role="tab" data-tab="email">Email</button>
         <button role="tab" data-tab="files">Flyers &amp; cards</button>
@@ -70,13 +74,14 @@
         <h1 class="hello">Hello, <em id="hello-name">Rosemond</em></h1>
         <div class="stats">
           <button class="stat" data-go="requests"><span>New requests</span><b id="st-new">–</b></button>
-          <div class="stat"><span>Upcoming appointments</span><b id="st-up">–</b></div>
+          <button class="stat" data-go="appts"><span>Upcoming appointments</span><b id="st-up">–</b></button>
           <button class="stat" data-go="visits"><span>Website visits, last 7 days</span><b id="st-visits">–</b></button>
         </div>
         <div class="grid2">
           <div class="card">
             <h2>Upcoming</h2>
             <ul class="list" id="upcoming"><li class="muted">Nothing booked yet.</li></ul>
+            <button class="btn btn--ghost btn--sm" data-go="appts">See all appointments</button>
           </div>
           <div class="card">
             <h2>Newest requests</h2>
@@ -100,6 +105,67 @@
           <button class="chip" data-f="all">All</button>
         </div>
         <div id="req-list" class="req-list"></div>
+      </section>
+
+      <!-- Appointments -->
+      <section class="panel" data-panel="appts" hidden>
+        <div class="row-between">
+          <h1>Appointments</h1>
+          <button class="btn btn--primary btn--sm" id="appt-new">+ New appointment</button>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="appt-q" placeholder="Search by client or service" aria-label="Search appointments">
+          <div class="range" id="appt-range"><input type="date" id="appt-from" aria-label="From"><span>to</span><input type="date" id="appt-to" aria-label="To"></div>
+          <div class="seg" id="appt-view" role="group" aria-label="View"><button data-v="list" class="is-on">List</button><button data-v="cal">Calendar</button></div>
+        </div>
+        <div class="chips" id="appt-filters">
+          <button class="chip is-on" data-f="upcoming">Upcoming</button>
+          <button class="chip" data-f="completed">Completed</button>
+          <button class="chip" data-f="no_show">No-show</button>
+          <button class="chip" data-f="cancelled">Cancelled</button>
+          <button class="chip" data-f="all">All</button>
+        </div>
+        <div id="appt-list"></div>
+        <div id="appt-cal" hidden></div>
+      </section>
+
+      <!-- Clients -->
+      <section class="panel" data-panel="clients" hidden>
+        <div class="row-between">
+          <h1>Clients</h1>
+          <button class="btn btn--primary btn--sm" id="client-new">+ New client</button>
+        </div>
+        <div class="toolbar"><input type="search" id="client-q" placeholder="Search by name, phone or email" aria-label="Search clients"></div>
+        <div id="client-list"></div>
+        <p class="muted small privacy-note">Client records are private health information. Only you can see them. Avoid sharing screenshots of this page.</p>
+      </section>
+
+      <!-- Insights -->
+      <section class="panel" data-panel="insights" hidden>
+        <h1>Insights</h1>
+        <div class="toolbar">
+          <div class="chips" id="ins-presets">
+            <button class="chip is-on" data-p="month">This month</button>
+            <button class="chip" data-p="last">Last month</button>
+            <button class="chip" data-p="3m">Last 3 months</button>
+            <button class="chip" data-p="year">This year</button>
+          </div>
+          <div class="range"><input type="date" id="ins-from" aria-label="From"><span>to</span><input type="date" id="ins-to" aria-label="To"></div>
+        </div>
+        <div class="stats stats--4" id="ins-cards"></div>
+        <div class="card"><h2 id="ins-chart-title">Appointments</h2><div class="chart" id="ins-chart"></div></div>
+        <div class="card"><h2>By service</h2><ul class="list bars" id="ins-services"></ul></div>
+        <p class="muted small">Earned counts completed sessions and no-shows (your policy bills missed sessions). Occupancy compares booked time with your opening hours: Tue–Thu 6–9 pm, Fri 5–7:30 pm, Sat 10 am–6 pm.</p>
+      </section>
+
+      <!-- Services -->
+      <section class="panel" data-panel="services" hidden>
+        <div class="row-between">
+          <h1>Services &amp; fees</h1>
+          <button class="btn btn--primary btn--sm" id="svc-add">+ Add service</button>
+        </div>
+        <p class="muted">Set the length and fee for each service. New appointments fill these in for you, and you can still change them per appointment. Changes save as you type.</p>
+        <div id="svc-list"></div>
       </section>
 
       <!-- Visits -->
@@ -241,6 +307,66 @@
       <div class="dlg-actions">
         <button class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button>
         <button class="btn btn--primary" id="dlg-ok" value="ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Appointment dialog -->
+  <dialog id="adlg" class="wide">
+    <form method="dialog" id="adlg-form">
+      <h2 id="adlg-title">New appointment</h2>
+      <label class="field"><span>Client</span><select name="client"></select></label>
+      <div id="adlg-newclient" class="grid-3">
+        <label class="field"><span>Name</span><input name="cname" maxlength="120"></label>
+        <label class="field"><span>Email <em>(optional)</em></span><input name="cemail" type="email" maxlength="200"></label>
+        <label class="field"><span>Phone <em>(optional)</em></span><input name="cphone" type="tel" maxlength="40"></label>
+      </div>
+      <label class="field"><span>Service</span><select name="service"></select></label>
+      <label class="field" id="adlg-other"><span>Service name</span><input name="service_other" maxlength="120" placeholder="e.g. Follow-up session"></label>
+      <div class="grid-3">
+        <label class="field"><span>Date</span><input type="date" name="date" required></label>
+        <label class="field"><span>Time</span><input type="time" name="time" step="900" required></label>
+        <label class="field"><span>Minutes</span><input type="number" name="duration" min="10" max="480" step="5" required></label>
+      </div>
+      <div class="grid-3">
+        <label class="field"><span>Where</span><select name="mode"><option value="in_person">In person</option><option value="video">Video</option><option value="phone">Phone</option></select></label>
+        <label class="field"><span>Fee (CAD)</span><input type="number" name="price" min="0" step="5"></label>
+        <label class="field" id="adlg-status"><span>Status</span><select name="status"><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="no_show">No-show</option><option value="cancelled">Cancelled</option></select></label>
+      </div>
+      <label class="field" id="adlg-link"><span>Video link <em>(optional)</em></span><input name="link" type="url" maxlength="500" placeholder="https://"></label>
+      <label class="check"><input type="checkbox" name="paid"> Paid</label>
+      <label class="field"><span>Private notes <em>(only you can see these)</em></span><textarea name="notes" rows="3"></textarea></label>
+      <p class="status" role="status" aria-live="polite"></p>
+      <div class="dlg-actions">
+        <button class="btn btn--danger" type="button" id="adlg-del">Delete</button>
+        <span class="grow"></span>
+        <button class="btn btn--ghost" value="cancel" formnovalidate>Close</button>
+        <button class="btn btn--primary" value="ok">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Client dialog -->
+  <dialog id="cdlg" class="wide">
+    <form method="dialog" id="cdlg-form">
+      <h2 id="cdlg-title">Client</h2>
+      <div class="grid-3">
+        <label class="field"><span>Name</span><input name="name" maxlength="120" required minlength="2"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" maxlength="200"></label>
+        <label class="field"><span>Phone</span><input name="phone" type="tel" maxlength="40"></label>
+      </div>
+      <label class="field"><span>Private notes <em>(only you can see these)</em></span><textarea name="notes" rows="4"></textarea></label>
+      <div id="cdlg-history">
+        <div class="row-between"><h2>History</h2><button class="btn btn--ghost btn--sm" type="button" id="cdlg-book">+ Book appointment</button></div>
+        <p class="muted small" id="cdlg-summary"></p>
+        <ul class="list" id="cdlg-appts"></ul>
+      </div>
+      <p class="status" role="status" aria-live="polite"></p>
+      <div class="dlg-actions">
+        <button class="btn btn--danger" type="button" id="cdlg-del">Delete client</button>
+        <span class="grow"></span>
+        <button class="btn btn--ghost" value="cancel" formnovalidate>Close</button>
+        <button class="btn btn--primary" value="ok">Save</button>
       </div>
     </form>
   </dialog>

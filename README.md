@@ -63,10 +63,13 @@ dashboard/                     Rosemond's private dashboard (ronagapecounselling
 design/                        Flyer + card sources (HTML); run design/build.sh to rebuild the PDFs
 js/config.js                   Supabase URL + anon key (shared by site and dashboard)
 supabase/setup.sql             Tables, security rules and visit-stat functions (run once)
+supabase/practice.sql          Services, clients and appointments + request-to-appointment sync (run after setup.sql)
+dashboard/practice.js          Appointments (list + calendar), Clients, Insights and Services tabs
 supabase/functions/send-booking-email/   Edge Function that emails clients via Resend
 ```
 
 - Booking form: saves to Supabase when `js/config.js` is filled in; otherwise it opens the visitor's email app as before.
 - Visit counter: no cookies, no IP addresses; skipped when the browser sends Do Not Track.
 - Preview the dashboard with sample data: open `dashboard/?demo`.
+- Practice manager (replaces Amelia): confirming a website request creates the client and appointment automatically; appointments can also be added by hand. Insights shows appointments, new vs returning clients, earnings (paid/unpaid) and occupancy against her opening hours. Fees are set in the Services tab and start at $0.
 - Full setup steps (domain, Supabase, email forwarding, Resend, Google) are in the setup guide doc.

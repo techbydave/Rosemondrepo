@@ -3,6 +3,8 @@
    send-booking-email Edge Function. Add ?demo to the URL to preview
    with sample data, without signing in. */
 
+import { practiceApi, practiceDemo, setupPractice } from "./practice.js";
+
 const cfg = window.RON_CONFIG || {};
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -59,6 +61,7 @@ function demoApi() {
     },
     async email() { await new Promise((r) => setTimeout(r, 400)); },
     onAuth() {}, async resetPassword() {}, async setPassword() {},
+    practice: practiceDemo(),
   };
 }
 
@@ -68,6 +71,7 @@ async function supabaseApi() {
   const must = ({ data, error }) => { if (error) throw error; return data; };
   return {
     sb,
+    practice: practiceApi(sb),
     async session() { return must(await sb.auth.getSession()).session; },
     async signIn(email, password) { must(await sb.auth.signInWithPassword({ email, password })); },
     async signOut() { await sb.auth.signOut(); location.reload(); },
@@ -91,20 +95,22 @@ async function supabaseApi() {
 /* ------------------------------------------------------------------ */
 let bookings = [];
 let filter = "new";
+let practice = null;
 
 const statusLabel = { new: "New", approved: "Approved", declined: "Declined", done: "Done" };
 
 function renderHome() {
   const now = Date.now();
   const fresh = bookings.filter((b) => b.status === "new");
-  const upcoming = bookings.filter((b) => b.status === "approved" && b.appointment_at && new Date(b.appointment_at) > now)
-    .sort((a, b) => new Date(a.appointment_at) - new Date(b.appointment_at));
+  const names = Object.fromEntries((practice ? practice.clients : []).map((c) => [c.id, c.name]));
+  const upcoming = (practice ? practice.appts : []).filter((a) => a.status === "scheduled" && new Date(a.starts_at) > now)
+    .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
   $("#st-new").textContent = fresh.length;
   $("#st-up").textContent = upcoming.length;
   const badge = $("#badge-new");
   badge.hidden = !fresh.length; badge.textContent = fresh.length;
   $("#upcoming").innerHTML = upcoming.length
-    ? upcoming.slice(0, 6).map((b) => `<li><span>${esc(b.name)}<br><small class="muted">${esc(b.service || "")}</small></span><span class="when">${fmtWhen(b.appointment_at)}</span></li>`).join("")
+    ? upcoming.slice(0, 6).map((a) => `<li><span>${esc(names[a.client_id] || "Client")}<br><small class="muted">${esc(a.service_name || "")}</small></span><span class="when">${fmtWhen(a.starts_at)}</span></li>`).join("")
     : `<li class="muted">Nothing booked yet.</li>`;
   $("#newest").innerHTML = fresh.length
     ? fresh.slice(0, 5).map((b) => `<li><span>${esc(b.name)}<br><small class="muted">${esc(b.preferred_time || "")}</small></span><span class="muted">${fmtAgo(b.created_at)}</span></li>`).join("")
@@ -144,7 +150,8 @@ function renderRequests() {
 
 async function load() {
   try { bookings = await api.list(); } catch (e) { toast("Couldn't load requests: " + e.message); bookings = []; }
-  renderHome(); renderRequests();
+  renderRequests();
+  if (practice) await practice.load(); else renderHome();
 }
 
 async function loadVisits() {
@@ -233,11 +240,13 @@ function openDialog(b, kind) {
 }
 
 function wire() {
+  practice = setupPractice({ api, toast, onChange: renderHome });
   $$(".tabs [data-tab], [data-go]").forEach((b) => b.addEventListener("click", () => {
     const tab = b.dataset.tab || b.dataset.go;
     $$(".tabs [data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
     $$(".panel").forEach((p) => (p.hidden = p.dataset.panel !== tab));
     if (tab === "visits") loadVisits();
+    $(`.tabs [data-tab="${tab}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
     window.scrollTo({ top: 0 });
   }));
   $("#filters").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; filter = c.dataset.f; renderRequests(); });
