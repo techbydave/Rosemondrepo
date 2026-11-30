@@ -34,7 +34,7 @@ To keep Google rankings from the old WordPress site (ronfamilyagapecounsellingso
 
 ## Email
 
-`rosemond@ronagapecounselling.com` uses Namecheap's free email forwarding to Rosemond's Outlook inbox.
+`rose@ronagapecounselling.com` uses Namecheap's free email forwarding to Rosemond's Outlook inbox.
 
 ## Features
 

@@ -5,6 +5,6 @@
 window.RON_CONFIG = {
   supabaseUrl: "https://dqbxxypslqaefyzyapyp.supabase.co",
   supabaseAnonKey: "sb_publishable_rK6D7Dv2E9b9JhxkP9GhsQ_Z1Bmm9kd",  // publishable key (safe to share)
-  fallbackEmail: "rosemond@ronagapecounselling.com",
+  fallbackEmail: "rose@ronagapecounselling.com",
   ownerFirstName: "Rosemond"
 };

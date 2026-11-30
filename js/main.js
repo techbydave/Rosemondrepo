@@ -298,7 +298,7 @@
       ].filter((x) => x !== null).join("\n");
       const subject = "Free consultation request — " + v("name");
       const cfg = window.RON_CONFIG || {};
-      const fallbackTo = cfg.fallbackEmail || "rosemond@ronagapecounselling.com";
+      const fallbackTo = cfg.fallbackEmail || "rose@ronagapecounselling.com";
       const openEmail = () => {
         window.location.href = "mailto:" + fallbackTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
         status.textContent = "Your email app should open with your request. Just press send.";
