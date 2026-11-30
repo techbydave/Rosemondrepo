@@ -4,7 +4,9 @@
 
 const TZ = "America/Toronto";
 // Weekly opening hours, used for the occupancy rate (0 = Sunday).
-const OPEN_HOURS = { 0: 0, 1: 0, 2: 3, 3: 3, 4: 3, 5: 2.5, 6: 8 };
+const OPEN_WINDOWS = { 0: [], 1: [], 2: [[18, 21]], 3: [[18, 21]], 4: [[18, 21]], 5: [[17, 19.5]], 6: [[10, 18]] };
+const OPEN_HOURS = Object.fromEntries(Object.entries(OPEN_WINDOWS).map(([d, w]) => [d, w.reduce((s, [a, b]) => s + b - a, 0)]));
+const GRID_START = 9, GRID_END = 22, HOUR_PX = 52; // week/day view: 9 am to 10 pm
 const STATUS = { scheduled: "Scheduled", completed: "Completed", cancelled: "Cancelled", no_show: "No-show" };
 const MODE = { in_person: "In person", video: "Video", phone: "Phone" };
 
@@ -78,9 +80,10 @@ export function setupPractice({ api, toast, onChange }) {
   const clientOf = (a) => byId(clients, a.client_id) || { name: "Unknown client" };
 
   const state = {
-    view: "list", filter: "upcoming", q: "",
+    filter: "upcoming", q: "",
+    calView: window.matchMedia("(max-width: 700px)").matches ? "day" : "week", calDate: todayKey(),
     from: monthStart(todayKey()), to: monthEnd(todayKey()),
-    calMonth: monthStart(todayKey()), clientQ: "",
+    clientQ: "",
     insFrom: monthStart(todayKey()), insTo: monthEnd(todayKey()), insPreset: "month",
   };
 
@@ -91,7 +94,7 @@ export function setupPractice({ api, toast, onChange }) {
     renderAll();
     onChange && onChange({ services, clients, appts });
   }
-  function renderAll() { renderAppts(); renderClients(); renderServices(); renderInsights(); }
+  function renderAll() { renderAppts(); renderCalendar(); renderClients(); renderServices(); renderInsights(); }
 
   /* ---------------- Appointments ---------------- */
   function matches(a) {
@@ -127,14 +130,9 @@ export function setupPractice({ api, toast, onChange }) {
   }
   function renderAppts() {
     const isUp = state.filter === "upcoming";
-    $("#appt-range").hidden = isUp || state.view === "cal";
+    $("#appt-range").hidden = isUp;
     $$("#appt-filters .chip").forEach((c) => c.classList.toggle("is-on", c.dataset.f === state.filter));
-    $$("#appt-view button").forEach((b) => b.classList.toggle("is-on", b.dataset.v === state.view));
-    $("#appt-filters").hidden = state.view === "cal";
-    $("#appt-list").hidden = state.view !== "list";
-    $("#appt-cal").hidden = state.view !== "cal";
     $("#appt-from").value = state.from; $("#appt-to").value = state.to;
-    if (state.view === "cal") return renderCal();
     const rows = filtered();
     $("#appt-list").innerHTML = rows.length ? `
       <div class="table-wrap"><table class="table">
@@ -143,26 +141,69 @@ export function setupPractice({ api, toast, onChange }) {
       <p class="muted small">${rows.length} appointment${rows.length === 1 ? "" : "s"}${isUp ? " coming up" : ""}</p>`
       : `<div class="card empty">${isUp ? "Nothing booked yet. Tap <b>+ New appointment</b>, or confirm a website request." : "No appointments match."}</div>`;
   }
-  function renderCal() {
-    const m = state.calMonth;
-    const first = new Date(m + "T12:00:00");
-    const start = addDays(m, -first.getDay());
-    const last = monthEnd(m);
-    const label = fmt(first, { month: "long", year: "numeric" });
-    const today = todayKey();
+  /* ---------------- Calendar ---------------- */
+  const weekStart = (k) => addDays(k, -new Date(k + "T12:00:00").getDay());
+  const minutesIn = (d) => { const [h, m] = fmt(d, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).split(":").map(Number); return h * 60 + m; };
+  const shortTime = (d) => { const m = minutesIn(d), h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + (mm ? ":" + String(mm).padStart(2, "0") : "") + (h < 12 ? "a" : "p"); };
+  const hourLabel = (h) => (h % 12 || 12) + (h < 12 ? " am" : " pm");
+  function shiftCal(dir) {
+    if (dir === "today") { state.calDate = todayKey(); return; }
+    const n = Number(dir);
+    if (state.calView === "month") { const d = new Date(monthStart(state.calDate) + "T12:00:00"); d.setMonth(d.getMonth() + n); state.calDate = d.toISOString().slice(0, 10); }
+    else state.calDate = addDays(state.calDate, n * (state.calView === "week" ? 7 : 1));
+  }
+  function renderCalendar() {
+    $$("#cal-views button").forEach((b) => b.classList.toggle("is-on", b.dataset.v === state.calView));
+    const k = state.calDate, v = state.calView;
+    if (v === "month") $("#cal-title").textContent = fmt(k + "T12:00:00", { month: "long", year: "numeric" });
+    else if (v === "day") $("#cal-title").textContent = fmt(k + "T12:00:00", { weekday: "long", month: "long", day: "numeric" });
+    else {
+      const a = weekStart(k), b = addDays(a, 6);
+      $("#cal-title").textContent = a.slice(0, 7) === b.slice(0, 7)
+        ? `${fmt(a + "T12:00:00", { month: "long", day: "numeric" })} – ${Number(b.slice(8))}, ${b.slice(0, 4)}`
+        : `${fmt(a + "T12:00:00", { month: "short", day: "numeric" })} – ${fmt(b + "T12:00:00", { month: "short", day: "numeric", year: "numeric" })}`;
+    }
+    $("#cal-body").innerHTML = v === "month" ? monthView(k) : timeGrid(v === "week" ? Array.from({ length: 7 }, (_, i) => addDays(weekStart(k), i)) : [k]);
+    const scroller = $("#cal-body .tg__scroll");
+    if (scroller) scroller.scrollTop = (17 - GRID_START) * HOUR_PX - 20; // start near her evening hours
+  }
+  function monthView(k) {
+    const m = monthStart(k), last = monthEnd(m), today = todayKey();
     let cells = "";
-    for (let i = 0, k = start; i < 42; i++, k = addDays(k, 1)) {
-      if (i >= 35 && k > last) break;
-      const day = appts.filter((a) => dayKey(a.starts_at) === k && matches(a)).sort((x, y) => new Date(x.starts_at) - new Date(y.starts_at));
-      cells += `<div class="cal__day ${k.slice(0, 7) !== m.slice(0, 7) ? "is-out" : ""} ${k === today ? "is-today" : ""}" data-day="${k}">
-        <span class="cal__n">${Number(k.slice(8))}</span>
-        ${day.map((a) => `<button class="cal__ev cal__ev--${esc(a.status)}" data-id="${esc(a.id)}" title="${esc(clientOf(a).name)} · ${esc(a.service_name || "")}">${timeOf(a.starts_at)} ${esc(clientOf(a).name.split(" ")[0])}</button>`).join("")}
+    for (let i = 0, d = weekStart(m); i < 42; i++, d = addDays(d, 1)) {
+      if (i >= 35 && d > last) break;
+      const day = appts.filter((a) => dayKey(a.starts_at) === d).sort((x, y) => new Date(x.starts_at) - new Date(y.starts_at));
+      const open = OPEN_HOURS[new Date(d + "T12:00:00").getDay()] > 0;
+      cells += `<div class="cal__day ${d.slice(0, 7) !== m.slice(0, 7) ? "is-out" : ""} ${d === today ? "is-today" : ""} ${open ? "is-open" : ""}" data-day="${d}">
+        <span class="cal__n">${Number(d.slice(8))}</span>
+        ${day.slice(0, 3).map((a) => `<button class="cal__ev cal__ev--${esc(a.status)}" data-id="${esc(a.id)}" title="${esc(clientOf(a).name)} · ${esc(a.service_name || "")}"><i></i>${shortTime(a.starts_at)} ${esc(clientOf(a).name.split(" ")[0])}</button>`).join("")}
+        ${day.length > 3 ? `<button class="cal__more" data-goday="${d}">+${day.length - 3} more</button>` : ""}
       </div>`;
     }
-    $("#appt-cal").innerHTML = `
-      <div class="row-between cal__bar"><button class="btn btn--ghost btn--sm" data-cal="-1">‹ Prev</button><h2>${label}</h2><button class="btn btn--ghost btn--sm" data-cal="1">Next ›</button></div>
-      <div class="cal"><div class="cal__head">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => `<span>${d}</span>`).join("")}</div><div class="cal__grid">${cells}</div></div>
-      <p class="muted small">Tap an appointment to open it, or tap an empty day to book one.</p>`;
+    return `<div class="cal"><div class="cal__head">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((x) => `<span>${x}</span>`).join("")}</div><div class="cal__grid">${cells}</div></div>`;
+  }
+  function timeGrid(days) {
+    const today = todayKey(), rows = GRID_END - GRID_START, H = rows * HOUR_PX;
+    const nowMin = minutesIn(Date.now());
+    const head = days.map((d) => `<button class="tg__dh ${d === today ? "is-today" : ""}" data-goday="${d}"><small>${fmt(d + "T12:00:00", { weekday: "short" })}</small><b>${Number(d.slice(8))}</b>${OPEN_WINDOWS[new Date(d + "T12:00:00").getDay()].length ? "" : "<em>Closed</em>"}</button>`).join("");
+    const gutter = Array.from({ length: rows }, (_, i) => `<span style="top:${i * HOUR_PX}px">${hourLabel(GRID_START + i)}</span>`).join("");
+    const cols = days.map((d) => {
+      const wd = new Date(d + "T12:00:00").getDay();
+      const open = OPEN_WINDOWS[wd].map(([a, b]) => `<div class="tg__open" style="top:${(a - GRID_START) * HOUR_PX}px;height:${(b - a) * HOUR_PX}px"></div>`).join("");
+      const evs = appts.filter((a) => dayKey(a.starts_at) === d).map((a) => {
+        const start = Math.max(GRID_START * 60, minutesIn(a.starts_at));
+        const top = (start / 60 - GRID_START) * HOUR_PX, h = Math.max(24, (a.duration_min / 60) * HOUR_PX - 3);
+        const c = clientOf(a);
+        return `<button class="tg__ev cal__ev--${esc(a.status)}" data-id="${esc(a.id)}" style="top:${top}px;height:${h}px">
+          <b>${esc(c.name)}</b><span>${timeOf(a.starts_at)} · ${esc(a.service_name || "")}</span>${a.mode !== "in_person" ? `<em>${MODE[a.mode]}</em>` : ""}</button>`;
+      }).join("");
+      const now = d === today && nowMin >= GRID_START * 60 && nowMin <= GRID_END * 60 ? `<div class="tg__now" style="top:${(nowMin / 60 - GRID_START) * HOUR_PX}px"></div>` : "";
+      return `<div class="tg__col ${d === today ? "is-today" : ""}" data-day="${d}" style="height:${H}px">${open}${now}${evs}</div>`;
+    }).join("");
+    return `<div class="tg" style="--cols:${days.length}">
+      <div class="tg__head"><span></span>${head}</div>
+      <div class="tg__scroll"><div class="tg__body" style="height:${H}px"><div class="tg__gutter">${gutter}</div>${cols}</div></div>
+    </div>`;
   }
 
   /* ---------------- Appointment dialog ---------------- */
@@ -185,7 +226,7 @@ export function setupPractice({ api, toast, onChange }) {
     f.service_other.value = a.service_id ? "" : (a.service_name || "");
     const when = a.starts_at ? new Date(a.starts_at) : null;
     f.date.value = when ? dayKey(when) : (preset.date || todayKey());
-    f.time.value = when ? fmt(when, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "18:00";
+    f.time.value = when ? fmt(when, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : (preset.time || "18:00");
     f.duration.value = a.duration_min; f.mode.value = a.mode; f.link.value = a.meeting_link || "";
     f.price.value = Number(a.price).toFixed(2); f.paid.checked = !!a.paid; f.status.value = a.status; f.notes.value = a.notes || "";
     $("#adlg-status").hidden = !editing; $("#adlg-del").hidden = !editing;
@@ -377,7 +418,6 @@ export function setupPractice({ api, toast, onChange }) {
   $("#appt-new").addEventListener("click", () => openAppt(null));
   $("#appt-q").addEventListener("input", (e) => { state.q = e.target.value; renderAppts(); });
   $("#appt-filters").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; state.filter = c.dataset.f; renderAppts(); });
-  $("#appt-view").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; state.view = b.dataset.v; renderAppts(); });
   $("#appt-from").addEventListener("change", (e) => { state.from = e.target.value || state.from; renderAppts(); });
   $("#appt-to").addEventListener("change", (e) => { state.to = e.target.value || state.to; renderAppts(); });
   $("#appt-list").addEventListener("click", async (e) => {
@@ -390,10 +430,19 @@ export function setupPractice({ api, toast, onChange }) {
     }
     openAppt(a);
   });
-  $("#appt-cal").addEventListener("click", (e) => {
-    const nav = e.target.closest("[data-cal]");
-    if (nav) { const d = new Date(state.calMonth + "T12:00:00"); d.setMonth(d.getMonth() + Number(nav.dataset.cal)); state.calMonth = monthStart(d.toISOString().slice(0, 10)); return renderCal(); }
-    const ev = e.target.closest(".cal__ev"); if (ev) return openAppt(byId(appts, ev.dataset.id));
+  $("#cal-new").addEventListener("click", () => openAppt(null, { date: state.calDate }));
+  $("#cal-views").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; state.calView = b.dataset.v; renderCalendar(); });
+  $("[data-panel=calendar] .cal-nav").addEventListener("click", (e) => { const b = e.target.closest("[data-cal]"); if (!b) return; shiftCal(b.dataset.cal); renderCalendar(); });
+  $("#cal-body").addEventListener("click", (e) => {
+    const ev = e.target.closest("[data-id]"); if (ev) return openAppt(byId(appts, ev.dataset.id));
+    const go = e.target.closest("[data-goday]"); if (go) { state.calDate = go.dataset.goday; state.calView = "day"; return renderCalendar(); }
+    const col = e.target.closest(".tg__col");
+    if (col) {
+      const y = e.clientY - col.getBoundingClientRect().top;
+      const mins = Math.round(((y / HOUR_PX) + GRID_START) * 60 / 15) * 15;
+      const time = String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+      return openAppt(null, { date: col.dataset.day, time });
+    }
     const day = e.target.closest(".cal__day"); if (day) openAppt(null, { date: day.dataset.day });
   });
 
@@ -429,5 +478,5 @@ export function setupPractice({ api, toast, onChange }) {
   $("#ins-from").addEventListener("change", (e) => { state.insFrom = e.target.value || state.insFrom; state.insPreset = ""; renderInsights(); });
   $("#ins-to").addEventListener("change", (e) => { state.insTo = e.target.value || state.insTo; state.insPreset = ""; renderInsights(); });
 
-  return { load, get appts() { return appts; }, get clients() { return clients; } };
+  return { load, renderCalendar, get appts() { return appts; }, get clients() { return clients; } };
 }

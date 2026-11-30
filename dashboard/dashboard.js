@@ -246,10 +246,25 @@ function wire() {
     $$(".tabs [data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
     $$(".panel").forEach((p) => (p.hidden = p.dataset.panel !== tab));
     if (tab === "visits") loadVisits();
+    if (tab === "calendar" && practice) practice.renderCalendar();
     $(`.tabs [data-tab="${tab}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
     window.scrollTo({ top: 0 });
   }));
   $("#filters").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; filter = c.dataset.f; renderRequests(); });
+  // Menu arrows (phones/tablets, where the menu scrolls sideways)
+  const nav = $("#nav");
+  const arrows = () => {
+    $("#nav-prev").classList.toggle("is-off", nav.scrollLeft <= 4);
+    $("#nav-next").classList.toggle("is-off", nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4);
+  };
+  $("#nav-prev").addEventListener("click", () => nav.scrollBy({ left: -Math.max(160, nav.clientWidth * 0.7), behavior: "smooth" }));
+  $("#nav-next").addEventListener("click", () => nav.scrollBy({ left: Math.max(160, nav.clientWidth * 0.7), behavior: "smooth" }));
+  nav.addEventListener("scroll", arrows, { passive: true });
+  nav.addEventListener("wheel", (e) => {
+    if (nav.scrollWidth > nav.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { nav.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+  window.addEventListener("resize", arrows);
+  setTimeout(arrows, 50);
   $("#refresh").addEventListener("click", load);
   $("#req-list").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-act]"); if (!btn) return;
@@ -296,6 +311,7 @@ async function enter(session) {
   const email = session?.user?.email || "";
   $("#hello-name").textContent = cfg.ownerFirstName || (email ? email.split("@")[0] : "there");
   show("app");
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   await load();
   loadVisits();
 }
