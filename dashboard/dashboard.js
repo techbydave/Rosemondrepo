@@ -281,12 +281,6 @@ function wire() {
     x.addEventListener("change", () => { done[x.dataset.step] = x.checked; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch {} progress(); });
   });
   progress();
-  const review = cfg.googleReviewLink || "";
-  $("#review-link").value = review || "Add your Google review link to js/config.js";
-  $("#copy-review").addEventListener("click", async () => {
-    if (!review) return toast("Add the review link to js/config.js first");
-    try { await navigator.clipboard.writeText(review); toast("Link copied ✓"); } catch { $("#review-link").select(); }
-  });
 }
 
 async function enter(session) {
