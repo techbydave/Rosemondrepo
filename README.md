@@ -60,6 +60,7 @@ Rosemond is a Registered Social Worker, so all marketing must follow the OCSWSSW
 dashboard/                     Rosemond's private dashboard (ronagapecounselling.com/dashboard/)
   index.html, dashboard.css/js  Requests, visits, email, flyers & cards, Google links
   downloads/                   Flyer and business card PDFs
+design/                        Flyer + card sources (HTML); run design/build.sh to rebuild the PDFs
 js/config.js                   Supabase URL + anon key (shared by site and dashboard)
 supabase/setup.sql             Tables, security rules and visit-stat functions (run once)
 supabase/functions/send-booking-email/   Edge Function that emails clients via Resend

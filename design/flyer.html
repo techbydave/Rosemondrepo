@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>RON Flyer</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  :root {
+    --teal-900: #082427; --teal-800: #103a40; --teal-700: #005153; --teal-600: #0a6764; --teal-500: #12807c;
+    --teal-200: #bfe0da; --teal-100: #e1f0ec; --cream: #f8f4ed; --sand: #efe5d6; --sand-2: #e6d8c4;
+    --coral: #e2574c; --ink: #132a2d; --muted: #56696b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 8.5in; height: 11in; }
+  body { font-family: "Inter", sans-serif; color: var(--ink); background: var(--cream); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 8.5in; height: 11in; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* Hero */
+  .hero { position: relative; height: 4.7in; padding: .55in .6in 0; color: #fff;
+    background: radial-gradient(5in 4in at 85% 15%, rgba(18,128,124,.55), transparent 70%), linear-gradient(150deg, var(--teal-700) 0%, var(--teal-800) 60%, var(--teal-900) 100%); }
+  .hero::after { content: ""; position: absolute; right: -1.2in; top: -1.4in; width: 4.6in; height: 4.6in; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.08); }
+  .logo { width: 1.05in; display: block; }
+  .eyebrow { margin-top: .36in; font-size: 9.5pt; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--teal-200); }
+  h1 { margin-top: .14in; font-family: "Lora", serif; font-weight: 700; font-size: 37pt; line-height: 1.02; letter-spacing: -.01em; max-width: 4.3in; }
+  h1 em { display: block; font-weight: 400; font-style: italic; color: var(--teal-200); }
+  .lede { margin-top: .16in; font-size: 11pt; line-height: 1.5; color: rgba(255,255,255,.86); max-width: 4.15in; }
+  .pill { display: inline-block; margin-top: .2in; padding: .1in .24in; border-radius: 999px; background: var(--coral); color: #fff; font-weight: 700; font-size: 12pt; box-shadow: 0 8px 20px -8px rgba(226,87,76,.9); }
+
+  /* Portrait */
+  .portrait { position: absolute; right: .6in; top: .62in; width: 2.85in; height: 3.65in; z-index: 2; }
+  .portrait::before { content: ""; position: absolute; inset: .16in -.16in -.16in .16in; border: 1.5px solid rgba(191,224,218,.5); border-radius: 1.5in 1.5in .3in .3in; }
+  .portrait .frame { position: absolute; inset: 0; border-radius: 1.5in 1.5in .3in .3in; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -25px rgba(0,0,0,.55); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+  .badge { position: absolute; left: -.42in; bottom: .34in; z-index: 3; padding: .12in .18in; border-radius: .16in; background: var(--cream); color: var(--ink); box-shadow: 0 14px 30px -14px rgba(0,0,0,.5); }
+  .badge b { display: block; font-family: "Lora", serif; font-size: 24pt; line-height: 1; color: var(--coral); }
+  .badge small { font-size: 8pt; font-weight: 600; color: var(--muted); }
+
+  /* Name strip */
+  .who { margin: .3in .6in 0; display: flex; align-items: baseline; justify-content: space-between; gap: .3in; padding-bottom: .2in; border-bottom: 1.5px solid var(--sand-2); }
+  .who h2 { font-family: "Lora", serif; font-size: 17pt; white-space: nowrap; font-weight: 700; color: var(--teal-700); }
+  .who p { font-size: 10pt; max-width: 2.4in; color: var(--muted); font-weight: 600; text-align: right; }
+
+  /* Specialties */
+  .spec { margin: .2in .6in 0; }
+  .spec h3 { font-family: "Lora", serif; font-size: 17pt; color: var(--teal-800); }
+  .spec h3 em { color: var(--coral); }
+  .cols { margin-top: .16in; display: grid; grid-template-columns: repeat(3, 1fr); gap: .18in; }
+  .col { background: #fff; border-radius: .16in; padding: .17in .18in .18in; border: 1px solid rgba(16,58,64,.1); }
+  .col h4 { font-size: 8.5pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--teal-600); margin-bottom: .1in; }
+  .col ul { list-style: none; }
+  .col li { position: relative; padding-left: .2in; font-size: 10.5pt; line-height: 1.35; margin: .065in 0; }
+  .col li::before { content: ""; position: absolute; left: 0; top: .055in; width: .085in; height: .085in; border-radius: 50%; background: var(--coral); }
+
+  .unique { margin: .2in .6in 0; display: flex; align-items: center; gap: .2in; padding: .16in .24in; border-radius: .2in; background: var(--teal-100); }
+  .unique .heart { flex: none; width: .44in; height: .44in; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .unique p { font-size: 11pt; line-height: 1.45; color: var(--teal-800); }
+  .unique strong { font-family: "Lora", serif; font-size: 13pt; }
+
+  /* Footer */
+  .foot { margin-top: auto; background: var(--teal-800); color: #fff; padding: .26in .6in .24in; }
+  .foot .row { display: flex; justify-content: space-between; gap: .3in; }
+  .foot .k { font-size: 7.5pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--teal-200); margin-bottom: .05in; }
+  .foot .v { font-size: 11pt; line-height: 1.45; }
+  .foot .big { font-family: "Lora", serif; font-size: 15pt; font-weight: 700; line-height: 1.3; }
+  .crisis { margin-top: .14in; padding-top: .12in; border-top: 1px solid rgba(255,255,255,.12); font-size: 8pt; color: rgba(255,255,255,.65); }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <svg class="logo" viewBox="0 0 120 52" aria-label="RON">
+      <text x="0" y="42" font-family="Lora, serif" font-weight="700" font-size="44" fill="#fff">R</text>
+      <g transform="translate(36 6)"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="6"/><path d="M20 29.5c-.4 0-.8-.1-1.1-.4-3.7-3.2-7.4-6.2-7.4-10a4.6 4.6 0 0 1 8.5-2.4 4.6 4.6 0 0 1 8.5 2.4c0 3.8-3.7 6.8-7.4 10-.3.3-.7.4-1.1.4z" fill="#e2574c"/></g>
+      <text x="80" y="42" font-family="Lora, serif" font-weight="700" font-size="44" fill="#fff">N</text>
+    </svg>
+    <p class="eyebrow">Family Agape Counselling Solutions</p>
+    <h1>Every individual <em>is unique.</em></h1>
+    <p class="lede">Compassionate, faith-friendly support for individuals, couples and families in Brampton, Ontario.</p>
+    <span class="pill">Free first consultation</span>
+
+    <div class="portrait">
+      <div class="frame"><img src="../assets/rosemond.jpg" alt="Rosemond Owusu Nyarko"></div>
+      <div class="badge"><b>20+</b><small>years in human services</small></div>
+    </div>
+  </section>
+
+  <div class="who">
+    <h2>Rosemond Owusu Nyarko, MSW, RSW</h2>
+    <p>Registered Social Worker &amp; Psychotherapist</p>
+  </div>
+
+  <section class="spec">
+    <h3>Our <em>specialties</em></h3>
+    <div class="cols">
+      <div class="col"><h4>Mind &amp; mood</h4><ul>
+        <li>Anxiety</li><li>Depression</li><li>Obsessive compulsive disorder (OCD)</li><li>Borderline personality disorder</li><li>Postpartum depression</li></ul></div>
+      <div class="col"><h4>Relationships &amp; family</h4><ul>
+        <li>Marriage &amp; romantic relationships</li><li>Couples counselling</li><li>Parenting</li><li>Developmental disabilities</li></ul></div>
+      <div class="col"><h4>Work, culture &amp; faith</h4><ul>
+        <li>Workplace issues</li><li>Racial &amp; cultural identity</li><li>Migrants, immigrants &amp; refugees</li><li>Spirituality</li></ul></div>
+    </div>
+  </section>
+
+  <div class="unique">
+    <div class="heart"><svg width="22" height="20" viewBox="0 0 24 22"><path d="M12 21.6c-.5 0-1-.2-1.4-.5C5.6 16.8 1 13 1 8.1A6 6 0 0 1 12 4.9a6 6 0 0 1 11 3.2c0 4.9-4.6 8.7-9.6 13-.4.3-.9.5-1.4.5z" fill="#e2574c"/></svg></div>
+    <p><strong>You don't have to carry it alone.</strong> Your care plan is built around your story, your culture and your goals. Evening and Saturday appointments available.</p>
+  </div>
+
+  <footer class="foot">
+    <div class="row">
+      <div><div class="k">Call</div><div class="big">(416) 779-9784<br>(647) 330-1253</div></div>
+      <div><div class="k">Book online</div><div class="big">ronagapecounselling.com</div><div class="v">rose@ronagapecounselling.com</div></div>
+      <div><div class="k">Hours</div><div class="v">Tue–Thu 6–9 pm<br>Fri 5–7:30 pm · Sat 10 am–6 pm</div></div>
+    </div>
+    <p class="crisis">Brampton, Ontario · In crisis? Call 911, or call or text 9-8-8 any time.</p>
+  </footer>
+</div>
+</body>
+</html>
