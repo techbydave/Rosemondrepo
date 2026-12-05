@@ -289,22 +289,6 @@ function wire() {
   $("#signout").addEventListener("click", () => api.signOut());
   $("#change-pw").addEventListener("click", () => { $("#pw-cancel").hidden = false; show("set-password"); });
   $("#pw-cancel").addEventListener("click", () => { $("#pw-cancel").hidden = true; show("app"); });
-  // Copy buttons in the Google tab
-  document.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-copy]"); if (!b) return;
-    const box = b.parentElement.querySelector("input, textarea");
-    try { await navigator.clipboard.writeText(box.value); toast("Copied ✓"); } catch { box.select(); }
-  });
-  // Profile setup checklist, remembered on this device
-  const KEY = "ron-gbp-steps";
-  let done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
-  const boxes = $$("[data-step]");
-  const progress = () => { $("#g-progress").textContent = boxes.filter((x) => x.checked).length + " of " + boxes.length + " done"; };
-  boxes.forEach((x) => {
-    x.checked = !!done[x.dataset.step];
-    x.addEventListener("change", () => { done[x.dataset.step] = x.checked; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch {} progress(); });
-  });
-  progress();
 }
 
 async function enter(session) {
