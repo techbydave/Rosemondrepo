@@ -118,6 +118,7 @@
     toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     menu.hidden = !open;
     document.body.style.overflow = open ? "hidden" : "";
+    nav.classList.toggle("menu-open", open);
     if (open) nav.classList.add("is-scrolled");
   };
   toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
