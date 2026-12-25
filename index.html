@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261219">
+  <link rel="stylesheet" href="css/styles.css?v=20261225">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -255,7 +255,7 @@
           <article class="card" data-cat="mind">
             <div class="card__icon"><svg><use href="#i-pulse"/></svg></div>
             <h3>Borderline Personality Disorder</h3>
-            <p>Build emotional balance, steadier relationships and a kinder sense of self through skills and compassionate support.</p>
+            <p>Build emotional balance, steadier relationships and a kinder sense of self through DBT skills and compassionate support.</p>
           </article>
           <article class="card" data-cat="mind">
             <div class="card__icon"><svg><use href="#i-sunrise"/></svg></div>
@@ -310,14 +310,28 @@
           <p class="reveal">Mental health is our emotional, psychological and social well-being. It includes our emotions, our feelings of connection and our thoughts, and it affects how we think, feel and act.</p>
           <p class="reveal">Throughout our lives, each of us will have times of positive and negative mental health, and this shapes everyday life: how we handle stress, how we engage with others and the choices we make.</p>
 
-          <div class="cbt reveal">
-            <h3>Cognitive Behavioural Therapy (CBT)</h3>
-            <p>CBT teaches you how your thoughts, feelings and behaviours work together. A goal of CBT is to identify and change the unhelpful patterns of thinking that feed negative stress reactions, depression and anxiety.</p>
-            <p>Rosemond’s role is to give you the coping skills, right-fit strategies and psychoeducation to reach a balanced way of thinking that supports both mental and physical health.</p>
+          <div class="therapy reveal">
+            <div class="therapy__tabs" role="tablist" aria-label="Therapy approaches">
+              <button type="button" class="therapy__tab is-active" role="tab" id="tab-cbt" aria-selected="true" aria-controls="panel-cbt" data-therapy="cbt">CBT</button>
+              <button type="button" class="therapy__tab" role="tab" id="tab-dbt" aria-selected="false" aria-controls="panel-dbt" data-therapy="dbt" tabindex="-1">DBT</button>
+              <span class="therapy__pill" aria-hidden="true"></span>
+            </div>
+            <div class="cbt" role="tabpanel" id="panel-cbt" aria-labelledby="tab-cbt">
+              <h3>Cognitive Behavioural Therapy (CBT)</h3>
+              <p>CBT teaches you how your thoughts, feelings and behaviours work together. A goal of CBT is to identify and change the unhelpful patterns of thinking that feed negative stress reactions, depression and anxiety.</p>
+              <p>Rosemond’s role is to give you the coping skills, right-fit strategies and psychoeducation to reach a balanced way of thinking that supports both mental and physical health.</p>
+            </div>
+            <div class="cbt" role="tabpanel" id="panel-dbt" aria-labelledby="tab-dbt" hidden>
+              <h3>Dialectical Behaviour Therapy (DBT)</h3>
+              <p>DBT grew out of CBT. It is a skills-based therapy for emotions that feel too big, too fast or too hard to manage. “Dialectical” means holding two truths at once: accepting yourself as you are, and working toward change.</p>
+              <p>DBT is built on four sets of skills: mindfulness, distress tolerance, emotion regulation and interpersonal effectiveness. It is widely used for borderline personality disorder, intense mood swings and relationship conflict.</p>
+              <p>Rosemond teaches these skills step by step, with practice between sessions, so you can stay steady in hard moments and build relationships that feel safer.</p>
+            </div>
           </div>
         </div>
 
-        <div class="triad reveal" aria-label="The CBT cycle: thoughts, feelings and behaviours influence each other">
+        <div class="triads">
+        <div class="triad reveal" id="triad-cbt" aria-label="The CBT cycle: thoughts, feelings and behaviours influence each other">
           <svg class="triad__lines" viewBox="0 0 400 380" aria-hidden="true">
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2c9a0"/></marker>
@@ -330,6 +344,18 @@
           <div class="triad__node triad__node--right"><span>Feelings</span><small>What I feel</small></div>
           <div class="triad__node triad__node--left"><span>Behaviours</span><small>What I do</small></div>
           <div class="triad__center"><svg><use href="#i-heart"/></svg><span>You</span></div>
+        </div>
+        <div class="triad triad--dbt" id="triad-dbt" hidden aria-label="The four DBT skill sets: mindfulness at the centre, with distress tolerance, emotion regulation and interpersonal effectiveness">
+          <svg class="triad__lines" viewBox="0 0 400 380" aria-hidden="true">
+            <path class="triad__path" d="M200 70 L330 290"/>
+            <path class="triad__path" d="M330 300 L70 300"/>
+            <path class="triad__path" d="M70 290 L200 70"/>
+          </svg>
+          <div class="triad__node triad__node--top"><span>Distress tolerance</span><small>Getting through hard moments</small></div>
+          <div class="triad__node triad__node--right"><span>Emotion regulation</span><small>Calming big feelings</small></div>
+          <div class="triad__node triad__node--left"><span>Interpersonal effectiveness</span><small>Asking for what I need</small></div>
+          <div class="triad__center"><svg><use href="#i-leaf"/></svg><span>Mindfulness</span></div>
+        </div>
         </div>
       </div>
     </section>
@@ -556,6 +582,6 @@
   <a class="to-top" href="#top" aria-label="Back to top"><svg><use href="#i-arrow"/></svg></a>
 
   <script src="js/config.js" defer></script>
-  <script src="js/main.js?v=20261208" defer></script>
+  <script src="js/main.js?v=20261225" defer></script>
 </body>
 </html>

@@ -164,6 +164,47 @@
   document.fonts ? document.fonts.ready.then(initPill) : setTimeout(initPill, 300);
   initPill();
 
+  /* ---------- CBT / DBT switch ---------- */
+  (() => {
+    const tabs = $$(".therapy__tab");
+    const tpill = $(".therapy__pill");
+    if (!tabs.length) return;
+    const place = (t) => { if (!tpill) return; tpill.style.width = t.offsetWidth + "px"; tpill.style.transform = `translateX(${t.offsetLeft - 5}px)`; };
+    const show = (t, focus) => {
+      const key = t.dataset.therapy;
+      tabs.forEach((b) => {
+        const on = b === t;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on);
+        b.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      ["cbt", "dbt"].forEach((k) => {
+        const d = document.getElementById("triad-" + k);
+        if (!d) return;
+        const on = k === key;
+        if (on && d.hidden) {
+          d.classList.remove("is-in");
+          d.hidden = false;
+          requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("is-in")));
+        } else if (!on) d.hidden = true;
+      });
+      place(t);
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(t));
+      t.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        show(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true);
+      });
+    });
+    place(tabs[0]);
+    window.addEventListener("resize", () => place($(".therapy__tab.is-active")));
+  })();
+
   /* ---------- Pointer effects: card tilt + glow, magnetic buttons ---------- */
   if (finePointer && !reduceMotion) {
     cards.forEach((card) => {
