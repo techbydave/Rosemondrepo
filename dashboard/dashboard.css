@@ -347,3 +347,9 @@ dialog.wide .dlg-actions{position:sticky;bottom:0;background:#fff;padding:14px 0
   .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 20px}
   .stat b{margin:0;font-size:1.7rem}
 }
+
+/* Studio credit at the bottom of the sidebar */
+.side__credit{margin:10px 0 0;padding:0 10px;font-size:11px;letter-spacing:.02em;color:rgba(255,255,255,.55)}
+.side__credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.side__credit a:hover,.side__credit a:focus-visible{color:#fff}
+@media (max-width:980px){.side__credit{display:none}}
